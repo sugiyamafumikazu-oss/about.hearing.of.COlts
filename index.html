@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【岩田株式会社様】助成金・補助金活用と建設業許可相談 まとめレポート</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Slate & Emerald/Indigo (Trust, Professionalism, Growth) -->
+    <!-- Application Structure Plan: 
+         This SPA acts as a personalized, interactive summary report for the client (Mr. Iwata) from the Social Insurance and Labor Consultant (Sugiyama).
+         Structure:
+         1. Header/Greeting: Establishes context and tone.
+         2. Executive Dashboard: Uses a Chart.js donut chart to visually summarize the potential financial impact (Maximum grant amounts discussed), motivating the client.
+         3. Interactive Needs Filter: Allows the client to filter proposed grants based on their immediate business needs (e.g., "Buy Equipment", "Hire/Improve Environment").
+         4. Grant Details (Cards): Detailed, context-specific explanations of each grant discussed, acting as the core informational section.
+         5. Next Actions (Interactive To-Do): Clearly separates responsibilities (Consultant vs. Client) with clickable checkboxes to encourage action and clarity.
+         6. Construction License Advice: A dedicated text block for the specific secondary consultation topic.
+         This structure translates a conversational meeting log into a clear, actionable, and encouraging business tool.
+    -->
+    <!-- Visualization & Content Choices: 
+         - Goal: Show potential financial benefit -> Method: Donut Chart (Chart.js) -> Interaction: Hover for exact amounts -> Justification: Visualizing the total "up to 2.8M yen" creates immediate engagement and motivation.
+         - Goal: Organize grant options -> Method: Interactive Cards with Filter Buttons -> Interaction: Click buttons to show/hide relevant cards -> Justification: Clients think in terms of "needs" (e.g., "I need a PC") rather than grant names.
+         - Goal: Clarify next steps -> Method: To-Do List -> Interaction: Clickable checkboxes -> Justification: Transforms a passive report into an active checklist.
+         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. Canvas used for chart. Unicode characters used for icons.
+    -->
+
+    <style>
+        /* Essential Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        
+        /* Custom Checkbox Styling */
+        .todo-checkbox {
+            appearance: none;
+            background-color: #fff;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.5em;
+            height: 1.5em;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.25em;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .todo-checkbox::before {
+            content: "";
+            width: 0.8em;
+            height: 0.8em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em white;
+            background-color: transparent;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        .todo-checkbox:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+        .todo-checkbox:checked::before {
+            transform: scale(1);
+        }
+        .todo-text.checked {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-indigo-900 text-white shadow-md py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-2xl md:text-3xl font-bold mb-2">📄 ご面談まとめレポート</h1>
+            <p class="text-indigo-200 text-lg">岩田株式会社 様 ｜ 助成金・補助金活用および建設業許可に関するご相談</p>
+            <div class="mt-6 inline-block bg-indigo-800 rounded-lg px-4 py-2 text-sm">
+                作成者: 社会保険労務士 杉山
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        <!-- Introduction -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <h2 class="text-xl font-semibold text-indigo-900 mb-4 border-b-2 border-indigo-100 pb-2">ご挨拶と本レポートの目的</h2>
+            <p class="text-slate-600 leading-relaxed mb-4">
+                先日は貴重なお時間をいただき、誠にありがとうございました。<br>
+                岩田様の現在の会社のご状況（外国籍スタッフのご活躍、ご高齢の従業員様への配慮、設備投資のニーズ等）を詳しくお伺いし、最適な助成金・補助金の活用プランをご提案させていただきました。
+            </p>
+            <p class="text-slate-600 leading-relaxed">
+                本レポートは、当日お話しした内容を整理し、<strong>「どの制度が使えるのか」「次に何をすべきか」</strong>を明確にしていただくためのものです。記載内容をご確認いただき、今後の具体的な手続きへと進めてまいりましょう。
+            </p>
+        </section>
+
+        <!-- Executive Dashboard -->
+        <section>
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">📊 見込まれる助成金ポテンシャル</h2>
+            <p class="text-slate-600 mb-6">今回の面談でピックアップした主要な助成金を活用した場合の、最大受給見込額のシミュレーションです。※実際の支給額は要件の達成状況によります。</p>
+            
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row items-center justify-between gap-8">
+                
+                <!-- Chart Info Text -->
+                <div class="w-full md:w-1/2 space-y-6">
+                    <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-lg">
+                        <p class="text-emerald-800 font-semibold mb-1">受給可能性（最大合計）</p>
+                        <p class="text-4xl font-bold text-emerald-600">約 280<span class="text-2xl font-medium">万円</span></p>
+                        <p class="text-sm text-emerald-700 mt-2">※エイジフレンドリー補助金（実費の一定割合）などは除いた概算です。</p>
+                    </div>
+                    
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-slate-700">
+                            <span class="w-3 h-3 rounded-full bg-[#10b981] mr-3"></span>
+                            <span>業務改善助成金 (最大170万円)</span>
+                        </li>
+                        <li class="flex items-center text-slate-700">
+                            <span class="w-3 h-3 rounded-full bg-[#3b82f6] mr-3"></span>
+                            <span>人材確保等支援助成金・外国人コース (最大80万円)</span>
+                        </li>
+                        <li class="flex items-center text-slate-700">
+                            <span class="w-3 h-3 rounded-full bg-[#f59e0b] mr-3"></span>
+                            <span>その他キャリアアップ等 (約30万円)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="w-full md:w-1/2">
+                    <div class="chart-container">
+                        <canvas id="potentialChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Grant Details -->
+        <section>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">💡 ご提案した制度の詳細</h2>
+                    <p class="text-slate-600 mt-2">目的に合わせて、該当する助成金を絞り込んで確認できます。</p>
+                </div>
+                
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-2" id="filterButtons">
+                    <button class="filter-btn active bg-indigo-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors" data-filter="all">すべて</button>
+                    <button class="filter-btn bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 px-4 py-2 rounded-full text-sm font-medium transition-colors" data-filter="equipment">💻 設備・PC購入</button>
+                    <button class="filter-btn bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 px-4 py-2 rounded-full text-sm font-medium transition-colors" data-filter="environment">👷 環境改善・高齢者</button>
+                    <button class="filter-btn bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 px-4 py-2 rounded-full text-sm font-medium transition-colors" data-filter="hiring">🤝 雇用・外国人材</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="grantCards">
+                
+                <!-- Card 1 -->
+                <div class="grant-card bg-white rounded-xl shadow-sm border-t-4 border-emerald-500 p-6" data-category="equipment">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">業務改善助成金</h3>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded">最大170万円</span>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500 mb-2">目的：設備投資と従業員の賃上げ</p>
+                    <div class="bg-slate-50 p-3 rounded text-sm text-slate-700 mb-4 border border-slate-100">
+                        <strong>岩田様へのご提案:</strong><br>
+                        買い替え予定の「パソコン」や、現場で使用する「インパクトドライバー」等の購入費用に活用できます。神奈川県の最低賃金（1225円付近）で働くアルバイトスタッフ（バーのスタッフも対象になり得ます）の時給を50円〜90円引き上げることで申請が可能です。
+                    </div>
+                    <div class="text-sm text-slate-600">
+                        <span class="font-bold">✓ 必要な条件：</span> 事業場内最低賃金の引き上げ、生産性向上に資する設備投資の計画
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="grant-card bg-white rounded-xl shadow-sm border-t-4 border-blue-500 p-6" data-category="hiring environment">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">人材確保等支援助成金<br><span class="text-sm font-normal text-slate-500">（外国人雇用管理コース）</span></h3>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">最大80万円</span>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500 mb-2">目的：外国人労働者の職場定着</p>
+                    <div class="bg-slate-50 p-3 rounded text-sm text-slate-700 mb-4 border border-slate-100">
+                        <strong>岩田様へのご提案:</strong><br>
+                        現在活躍されている外国籍スタッフのために、就業規則や作業マニュアルの「多言語化」、または社内の「相談窓口」を設置することで受給の可能性があります。職場環境を整えつつ、資金を受け取れる制度です。
+                    </div>
+                    <div class="text-sm text-slate-600">
+                        <span class="font-bold">✓ 必要な条件：</span> 雇用管理改善計画の作成・認定、指定された措置の実施
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="grant-card bg-white rounded-xl shadow-sm border-t-4 border-amber-500 p-6" data-category="environment">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">エイジフレンドリー補助金</h3>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-1 rounded">実費の一定割合</span>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500 mb-2">目的：高齢労働者の安全・健康確保</p>
+                    <div class="bg-slate-50 p-3 rounded text-sm text-slate-700 mb-4 border border-slate-100">
+                        <strong>岩田様へのご提案:</strong><br>
+                        60代の現場作業員の方がいらっしゃるとのことでしたので、熱中症対策としての「空調服」や「スポットクーラー」の導入費用の一部を補助金でまかなえる可能性があります。
+                    </div>
+                    <div class="text-sm text-slate-600">
+                        <span class="font-bold">✓ 必要な条件：</span> 60歳以上の労働者の雇用、労働災害防止のための機器導入
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="grant-card bg-white rounded-xl shadow-sm border-t-4 border-purple-500 p-6" data-category="hiring">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">求人・採用関連の助成金</h3>
+                        <span class="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-1 rounded">詳細要確認</span>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-500 mb-2">目的：採用活動の負担軽減・正規雇用化</p>
+                    <div class="bg-slate-50 p-3 rounded text-sm text-slate-700 mb-4 border border-slate-100">
+                        <strong>岩田様へのご提案:</strong><br>
+                        従業員増加に向けてIndeed等の求人広告費をかけたいとのご相談に対して。直接的な広告費の補助はありませんが、採用した非正規スタッフを正社員に登用する際など（キャリアアップ助成金：約30万円など）で、結果的に採用コストを回収する戦略をご提案しました。
+                    </div>
+                    <div class="text-sm text-slate-600">
+                        <span class="font-bold">✓ 必要な条件：</span> 今後の採用計画に応じた制度選択
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Construction License -->
+        <section class="bg-slate-100 rounded-xl p-6 md:p-8 border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                <span class="text-2xl mr-2">🏗️</span> 建設業許可取得に向けたアドバイス
+            </h2>
+            <p class="text-slate-600 mb-4">
+                助成金と並行してご相談いただいた「建設業許可」について、現状の確認事項です。
+            </p>
+            <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                <li>許可要件である「経営業務の管理責任者」および「専任技術者」の要件を満たす人材の在籍状況を再確認する必要があります。</li>
+                <li>直近の財務諸表（決算書）にて、財産的基礎要件（自己資本500万円以上等）を満たしているか確認をお願いします。</li>
+                <li>行政書士との連携が必要となる場合、当事務所から信頼できる専門家をご紹介することも可能です。</li>
+            </ul>
+        </section>
+
+        <!-- Next Actions -->
+        <section>
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">📝 今後の進め方（ネクストアクション）</h2>
+            <p class="text-slate-600 mb-6">スムーズに申請手続きを進めるため、双方が行うタスクをまとめました。終わったものはチェックを入れて管理できます。</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Client Tasks -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-700 p-1.5 rounded mr-2 text-sm">岩田様へのお願い</span>
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <input type="checkbox" class="todo-checkbox mt-1" id="task1">
+                            <label for="task1" class="todo-text text-slate-700 cursor-pointer select-none">
+                                <strong>購入予定設備のリストアップと見積もり取得</strong><br>
+                                <span class="text-sm text-slate-500">インパクトドライバーやパソコン等、必要なものの型番・金額の把握</span>
+                            </label>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <input type="checkbox" class="todo-checkbox mt-1" id="task2">
+                            <label for="task2" class="todo-text text-slate-700 cursor-pointer select-none">
+                                <strong>現在のアルバイトスタッフの賃金台帳の確認</strong><br>
+                                <span class="text-sm text-slate-500">時給1225円付近のスタッフの労働時間等の確認</span>
+                            </label>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <input type="checkbox" class="todo-checkbox mt-1" id="task3">
+                            <label for="task3" class="todo-text text-slate-700 cursor-pointer select-none">
+                                <strong>外国籍スタッフ向けの「多言語マニュアル」作成の検討</strong><br>
+                                <span class="text-sm text-slate-500">既存マニュアルの有無や、翻訳が必要な範囲の確認</span>
+                            </label>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Consultant Tasks -->
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                        <span class="bg-slate-200 text-slate-700 p-1.5 rounded mr-2 text-sm">社労士 杉山のタスク</span>
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <span class="text-indigo-600 mt-1">▶</span>
+                            <div class="text-slate-700">
+                                <strong>業務改善助成金の申請プラン策定</strong><br>
+                                <span class="text-sm text-slate-500">バーの従業員賃上げと設備投資の関連性のロジック構築</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-indigo-600 mt-1">▶</span>
+                            <div class="text-slate-700">
+                                <strong>エイジフレンドリー補助金の公募スケジュール確認</strong><br>
+                                <span class="text-sm text-slate-500">次回の申請期間と要項の最新版のチェック</span>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-indigo-600 mt-1">▶</span>
+                            <div class="text-slate-700">
+                                <strong>必要な申請書類のフォーマット準備</strong><br>
+                                <span class="text-sm text-slate-500">岩田様に記入いただくヒアリングシート等の送付</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-sm">
+        <p>本レポートに関するご質問やご不明点は、いつでも杉山までご連絡ください。</p>
+        <p class="mt-2">© 2026 杉山社会保険労務士事務所</p>
+    </footer>
+
+    <!-- Interactive Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Chart.js Implementation
+            const ctx = document.getElementById('potentialChart').getContext('2d');
+            
+            // Data derived from the report snippet
+            const data = {
+                labels: ['業務改善助成金', '外国人雇用管理コース', 'キャリアアップ等'],
+                datasets: [{
+                    data: [170, 80, 30], // Amounts in 10,000 yen (万円)
+                    backgroundColor: [
+                        '#10b981', // Emerald for Equipment/Wages
+                        '#3b82f6', // Blue for Hiring
+                        '#f59e0b'  // Amber for others
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            };
+
+            const config = {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            display: false // Using custom HTML legend for better styling
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': 約' + context.raw + '万円';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            };
+
+            new Chart(ctx, config);
+
+            // 2. Filter Logic for Grant Cards
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const grantCards = document.querySelectorAll('.grant-card');
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Update active button styling
+                    filterButtons.forEach(btn => {
+                        btn.classList.remove('bg-indigo-600', 'text-white');
+                        btn.classList.add('bg-white', 'text-slate-600');
+                    });
+                    button.classList.remove('bg-white', 'text-slate-600');
+                    button.classList.add('bg-indigo-600', 'text-white');
+
+                    const filterValue = button.getAttribute('data-filter');
+
+                    // Filter cards
+                    grantCards.forEach(card => {
+                        const categories = card.getAttribute('data-category').split(' ');
+                        
+                        if (filterValue === 'all' || categories.includes(filterValue)) {
+                            card.style.display = 'block';
+                            // Add a small fade-in effect
+                            card.style.opacity = '0';
+                            setTimeout(() => {
+                                card.style.transition = 'opacity 0.3s ease';
+                                card.style.opacity = '1';
+                            }, 10);
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // 3. To-Do Checkbox Logic
+            const checkboxes = document.querySelectorAll('.todo-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const label = this.nextElementSibling;
+                    if (this.checked) {
+                        label.classList.add('checked');
+                    } else {
+                        label.classList.remove('checked');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
